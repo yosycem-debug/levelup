@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1a33" />
+  <title>Yılbaşı Çekilişi</title>
+  <meta name="description" content="Arkadaş grubun için kolay yılbaşı hediye çekilişi." />
+  <meta property="og:title" content="🎄 Yılbaşı Çekilişi 🎁" />
+  <meta property="og:description" content="Çekilişe katıl, kime hediye alacağını öğren!" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header class="brand">
+      <h1 class="title"><a href="./" id="homeLink">🎄 Yılbaşı Çekilişi 🎁</a></h1>
+    </header>
+
+    <!-- ANA SAYFA -->
+    <section class="screen" id="screen-home" hidden>
+      <div class="hero">
+        <div class="hero-icons" aria-hidden="true">⭐ 🎁 ❄️</div>
+        <p class="lead">Arkadaşların kendi telefonundan katılsın, çekilişi başlat. Herkes sadece <strong>kime hediye alacağını</strong> görsün.</p>
+      </div>
+      <div class="stack">
+        <button class="btn btn-red" data-go="create">🎅 Yeni Oda Oluştur</button>
+        <button class="btn btn-gold" data-go="join">🔑 Odaya Katıl</button>
+      </div>
+      <div id="myRooms" class="card" hidden>
+        <h2 class="card-title">Odaların</h2>
+        <ul id="myRoomsList" class="room-links"></ul>
+      </div>
+    </section>
+
+    <!-- ODA OLUŞTUR -->
+    <section class="screen" id="screen-create" hidden>
+      <form class="card" id="createForm" novalidate>
+        <h2 class="card-title">🎅 Yeni Oda</h2>
+        <p class="muted">Odayı oluşturan kişi grup lideri olur.</p>
+        <label class="field">
+          <span>Adın</span>
+          <input name="name" type="text" maxlength="30" autocomplete="given-name" placeholder="ör. Ayşe" required />
+        </label>
+        <details class="optional">
+          <summary>Bütçe ve tarih ekle (isteğe bağlı)</summary>
+          <label class="field">
+            <span>Hediye bütçesi</span>
+            <input name="budget" type="text" maxlength="40" placeholder="ör. 500 TL" />
+          </label>
+          <label class="field">
+            <span>Hediyeleşme tarihi</span>
+            <input name="gift_date" type="date" />
+          </label>
+        </details>
+        <p class="error" role="alert"></p>
+        <button class="btn btn-red" type="submit">Odayı Oluştur</button>
+        <button class="btn btn-ghost" type="button" data-go="home">← Geri</button>
+      </form>
+    </section>
+
+    <!-- KOD GİR -->
+    <section class="screen" id="screen-join" hidden>
+      <form class="card" id="joinForm" novalidate>
+        <h2 class="card-title">🔑 Odaya Katıl</h2>
+        <label class="field">
+          <span>Oda kodu</span>
+          <input name="code" class="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="000000" required />
+        </label>
+        <p class="error" role="alert"></p>
+        <button class="btn btn-gold" type="submit">Devam</button>
+        <button class="btn btn-ghost" type="button" data-go="home">← Geri</button>
+      </form>
+    </section>
+
+    <!-- İSİM GİR -->
+    <section class="screen" id="screen-name" hidden>
+      <form class="card" id="nameForm" novalidate>
+        <h2 class="card-title">🎄 Oda <span class="code-badge" data-bind="code"></span></h2>
+        <div class="chips" data-bind="chips"></div>
+        <p class="muted" data-bind="countText"></p>
+        <label class="field">
+          <span>Adın</span>
+          <input name="name" type="text" maxlength="30" autocomplete="given-name" placeholder="ör. Mehmet" required />
+        </label>
+        <p class="hint">Herkesin seni tanıyacağı bir isim yaz.</p>
+        <p class="error" role="alert"></p>
+        <button class="btn btn-red" type="submit">Çekilişe Katıl</button>
+        <button class="btn btn-ghost" type="button" data-go="home">← Ana sayfa</button>
+      </form>
+    </section>
+
+    <!-- ODA KAPALI -->
+    <section class="screen" id="screen-closed" hidden>
+      <div class="card center">
+        <div class="big-emoji" aria-hidden="true">🔒</div>
+        <h2 class="card-title">Katılım kapandı</h2>
+        <p class="muted">Bu odada çekiliş zaten yapıldı. Daha önce bu telefondan katıldıysan aynı tarayıcıdan açmayı dene.</p>
+        <button class="btn btn-ghost" type="button" data-go="home">← Ana sayfa</button>
+      </div>
+    </section>
+
+    <!-- BEKLEME ODASI -->
+    <section class="screen" id="screen-room" hidden>
+      <div class="card">
+        <div class="room-head">
+          <div>
+            <div class="muted small">Oda kodu</div>
+            <div class="room-code" data-bind="code"></div>
+          </div>
+          <div class="me-badge">👤 <span data-bind="me"></span><span class="leader-tag" data-show="leader">⭐ Lider</span></div>
+        </div>
+        <div class="chips" data-bind="chips"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📨 Arkadaşlarını davet et</h2>
+        <div class="share-link" data-bind="link"></div>
+        <div class="row">
+          <a class="btn btn-green" id="waShare" target="_blank" rel="noopener">WhatsApp'ta Paylaş</a>
+          <button class="btn btn-ghost" type="button" id="copyLink">Kopyala</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🎅 Katılanlar <span class="count" data-bind="count"></span></h2>
+        <ul class="people" id="people"></ul>
+        <p class="muted small live"><span class="dot"></span> Liste otomatik güncellenir</p>
+      </div>
+
+      <div class="sticky-action" data-show="leader">
+        <p class="hint center" id="startHint"></p>
+        <button class="btn btn-red btn-xl" id="startBtn" type="button">🎁 Çekilişi Başlat</button>
+      </div>
+
+      <div class="card" data-show="leader">
+        <h2 class="card-title">⚙️ Lider ayarları</h2>
+        <form id="settingsForm" novalidate>
+          <label class="field">
+            <span>Hediye bütçesi</span>
+            <input name="budget" type="text" maxlength="40" placeholder="ör. 500 TL" />
+          </label>
+          <label class="field">
+            <span>Hediyeleşme tarihi</span>
+            <input name="gift_date" type="date" />
+          </label>
+          <p class="error" role="alert"></p>
+          <button class="btn btn-ghost" type="submit">Kaydet</button>
+        </form>
+      </div>
+
+      <div class="card center waiting" data-show="member">
+        <div class="tree-spin" aria-hidden="true">🎄</div>
+        <p>Grup liderinin çekilişi başlatması bekleniyor…</p>
+        <p class="muted small">Bu sayfayı açık bırakabilirsin; sonuç otomatik gelir.</p>
+      </div>
+    </section>
+
+    <!-- SONUÇ -->
+    <section class="screen" id="screen-result" hidden>
+      <div class="result">
+        <p class="result-hello">Merhaba <strong data-bind="me"></strong>! 🎅</p>
+        <div class="gift" id="gift" role="button" tabindex="0" aria-label="Hediye kutusunu aç">
+          <div class="gift-reveal" id="giftReveal" aria-live="polite">
+            <div class="small">Hediyeni alacağın kişi:</div>
+            <div class="receiver" id="receiverName"></div>
+          </div>
+          <div class="gift-lid"><div class="bow"><span></span><span></span></div></div>
+          <div class="gift-box"></div>
+        </div>
+        <button class="btn btn-gold btn-xl" id="revealBtn" type="button">✨ Göster</button>
+        <div class="result-after" id="resultAfter" hidden>
+          <div class="chips center" data-bind="chips"></div>
+          <p class="muted small">🤫 Kimseye söyleme! Bu sayfayı istediğin zaman tekrar açıp görebilirsin.</p>
+        </div>
+      </div>
+      <button class="btn btn-ghost" type="button" data-go="home">← Ana sayfa</button>
+    </section>
+
+    <div class="loading" id="loading" hidden><div class="tree-spin">🎄</div></div>
+  </main>
+
+  <!-- Onay penceresi -->
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="big-emoji" aria-hidden="true">🎁</div>
+      <h2 id="confirmTitle">Çekiliş başlasın mı?</h2>
+      <p id="confirmText"></p>
+      <p class="muted small">Başladıktan sonra kimse katılamaz ve eşleşmeler değiştirilemez.</p>
+      <div class="stack">
+        <button class="btn btn-red" id="confirmYes" type="button">Evet, başlat!</button>
+        <button class="btn btn-ghost" id="confirmNo" type="button">Vazgeç</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
